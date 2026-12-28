@@ -452,11 +452,15 @@ func repeatedTypedTextScrubsInLinearTime(character: String, count: Int) {
     let value = String(repeating: character, count: count)
     let note = value + value
     let clock = ContinuousClock()
-    let start = clock.now
-    let scrubbed = TaskRecord.scrub(note, values: [value])
-    let elapsed = start.duration(to: clock.now)
-    #expect(scrubbed == "[typed \(count) chars][typed \(count) chars]")
-    #expect(elapsed < .milliseconds(50))
+    // Use the median so a single scheduler pause cannot dominate this microbenchmark.
+    var samples: [Duration] = []
+    for _ in 0..<3 {
+        let start = clock.now
+        let scrubbed = TaskRecord.scrub(note, values: [value])
+        samples.append(start.duration(to: clock.now))
+        #expect(scrubbed == "[typed \(count) chars][typed \(count) chars]")
+    }
+    #expect(samples.sorted()[1] < .milliseconds(50))
 }
 
 /// Dev port of public #2938 onto #744: the two lines the parser refuses that

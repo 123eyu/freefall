@@ -737,7 +737,7 @@ def test_a_posix_acl_that_lets_another_account_write_is_refused(tmp_path, monkey
 
 @pytest.mark.skipif(sys.platform != "linux", reason="a real Linux account and its umask")
 @pytest.mark.parametrize("umask", [0o002, 0o022])
-def test_a_codex_installed_at_this_accounts_umask_is_trusted(tmp_path, umask):
+def test_a_codex_installed_at_this_accounts_umask_is_trusted(tmp_path, umask, monkeypatch):
     # Debian and Ubuntu: umask 002 with a group of one. Everywhere: 022.
     if umask == 0o002 and not chatgpt._private_group(os.getgid()):
         pytest.skip("this account's primary group is not its own private group")
@@ -745,13 +745,29 @@ def test_a_codex_installed_at_this_accounts_umask_is_trusted(tmp_path, umask):
     try:
         folder = tmp_path / "bin"
         folder.mkdir()
-        fd = os.open(folder / "codex", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o770)
-        os.write(fd, b"#!/bin/sh\n")
-        os.close(fd)
+        exe = folder / "codex"
+        fd = os.open(exe, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o700)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(b"#!/bin/sh\n")
     finally:
         os.umask(old)
-    exe = folder / "codex"
-    assert oct(exe.stat().st_mode & 0o777) == oct(0o770 & ~umask)
+    assert folder.stat().st_mode & 0o777 == 0o777 & ~umask
+    assert exe.stat().st_mode & 0o777 == 0o700
+    assert chatgpt.trusted_executable(exe) == str(exe)
+
+    # Exercise the same account and ACLs with the installed file's usual
+    # mode, without ever granting write access to the executable on disk.
+    original_stat = Path.stat
+    installed = exe.resolve()
+
+    def installed_stat(path, *args, **kwargs):
+        info = original_stat(path, *args, **kwargs)
+        if path == installed:
+            return os.stat_result((info.st_mode | (0o777 & ~umask), *info[1:]))
+        return info
+
+    monkeypatch.setattr(Path, "stat", installed_stat)
+    assert exe.resolve().stat().st_mode & 0o777 == 0o777 & ~umask
     assert chatgpt.trusted_executable(exe) == str(exe)
 
 
