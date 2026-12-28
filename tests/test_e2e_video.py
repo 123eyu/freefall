@@ -119,7 +119,7 @@ def test_ffmpeg_records_screen_0_small_5_fps_1280_wide_h264_fragmented():
     assert "-framerate 5" in s and "-r 5" in s and "scale=1280:-2" in s
     assert "-c:v libx264" in s and "-threads 1" in s
     assert "frag_keyframe+empty_moov" in s  # a killed run still leaves a playable file
-    assert argv[-1] == "/x/case.mp4"
+    assert argv[-1] == str(Path("/x/case.mp4"))
 
 
 def test_the_tool_is_ffmpeg_when_installed_else_screencapture(monkeypatch):

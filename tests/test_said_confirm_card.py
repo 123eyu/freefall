@@ -9,6 +9,7 @@ ends the run as asked."""
 import asyncio
 
 import pytest
+from brain_host import as_brain_host
 from test_brain import make
 
 from freefall.brain import say_turn
@@ -16,6 +17,12 @@ from freefall.brain import say_turn
 ASK = 'say "Please confirm that you want me to delete old-notes.txt."\n'
 TASK = "Delete old-notes.txt from Documents"
 BUTTONS = {(100, 100): "Empty Trash", (200, 200): "Pay $500", (300, 300): "Send", (400, 400): "other-notes.txt"}
+
+
+@pytest.fixture(autouse=True)
+def mac_host(monkeypatch):
+    # These cases use Finder, Terminal and macOS Command-key shortcuts on every runner.
+    as_brain_host(monkeypatch, "macos")
 
 
 def brain_with_card(script, answers, app="Finder", **cfg):

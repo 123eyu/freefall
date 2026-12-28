@@ -8,7 +8,7 @@ from freefall.brain.prompt import system_prompt
 
 
 def test_the_app_prompt_selects_a_whole_line_with_three_clicks():
-    p = system_prompt(app_client=True)
+    p = system_prompt(platform="macos", app_client=True)
     assert "three clicks on it, click X Y left x3" in p
     assert "part of a line by a drag from its first to its last character" in p
     assert "never copy a region" in p, "the picture copy warning stays"
