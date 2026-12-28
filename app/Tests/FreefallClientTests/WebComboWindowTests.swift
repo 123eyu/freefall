@@ -61,6 +61,8 @@ import Testing
     /// The element's window is behind: raised, then it is the main one.
     @Test func aWindowBehindComesToTheFrontBeforeThePress() {
         let (e, raised) = windows(main: [front, front, back], own: back)
+        // The scripted third read proves the transition. Allow the production wait for it.
+        e.windowWait = 0.5
         #expect(e.bringWindowForward(element) == .raised)
         #expect(raised() == 1)
         // The brain's fast path raises nothing: it refuses and the normal

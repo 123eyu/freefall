@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING
 from ..decide.base import Answer, MalformedDecision, Question
 
 if TYPE_CHECKING:
-    from .loop import Brain
+    from . import loop
 
 # The rows are numbered in the question's text and the choice is the number:
 # long quoted rows as options made the structured decider answer with a
@@ -102,7 +102,7 @@ def rows(elements: list[dict]) -> list[str]:
     return out[:MAX_ROWS]
 
 
-async def _ask(brain: Brain, question: Question, text: str) -> Answer:
+async def _ask(brain: loop.Brain, question: Question, text: str) -> Answer:
     """One question, with the loop's time limit for any decider call: a
     provider held up on rate limits must not stall the done check."""
     from .loop import DECIDE_TIMEOUT_S
@@ -112,7 +112,7 @@ async def _ask(brain: Brain, question: Question, text: str) -> Answer:
     return a
 
 
-def _app_switch(brain: Brain) -> bool:
+def _app_switch(brain: loop.Brain) -> bool:
     """The task only brings an app forward (done_proof.app_switch_task), the
     app in front or one the run opened."""
     from . import done_proof, table_proof
@@ -124,7 +124,7 @@ def _app_switch(brain: Brain) -> bool:
     return done_proof.app_switch_task(str(brain.task or ""), apps)
 
 
-async def is_setting_task(brain: Brain) -> bool:
+async def is_setting_task(brain: loop.Brain) -> bool:
     if brain._setting_task is None and str(brain.task or "").rstrip().endswith("?"):
         # A question asks what a setting is, it sets nothing: its answer is
         # judged as before (live 27 Dec: "is this Mac in light mode?" was
@@ -146,7 +146,7 @@ async def is_setting_task(brain: Brain) -> bool:
     return brain._setting_task
 
 
-async def unconfirmed(brain: Brain) -> str | None:
+async def unconfirmed(brain: loop.Brain) -> str | None:
     """Why the control the task sets is not read in the asked state, or None
     when the done stands (not a setting task, nothing to read, or the value
     read is right)."""

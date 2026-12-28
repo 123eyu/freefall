@@ -36,7 +36,7 @@ import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .loop import Brain
+    from . import loop
 
 SENT_BACK = 2  # planner dones sent back before the task ends as could not confirm
 
@@ -609,7 +609,7 @@ def against_task(task: str, rows: list[dict]) -> str | None:
     return next((why for rule in RULES if (why := rule(task, rows))), None)
 
 
-def rows_after_input(brain: Brain) -> list[dict] | None:
+def rows_after_input(brain: loop.Brain) -> list[dict] | None:
     """The element table's rows for the newest frame size, read after the
     last action line went out (no action yet: any table). None: no table,
     or only one from before the last input."""
@@ -642,7 +642,7 @@ EVENT_CLOSED_FEEDBACK = (
 )
 
 
-def unconfirmed(brain: Brain) -> str | None:
+def unconfirmed(brain: loop.Brain) -> str | None:
     """Why the table read after the last input contradicts the done, or None
     when the done stands."""
     if brain.cfg.dry_run or not judged(brain.task or ""):

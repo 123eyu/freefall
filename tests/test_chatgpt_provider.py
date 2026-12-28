@@ -745,13 +745,13 @@ def test_a_codex_installed_at_this_accounts_umask_is_trusted(tmp_path, umask):
     try:
         folder = tmp_path / "bin"
         folder.mkdir()
-        fd = os.open(folder / "codex", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o775)
+        fd = os.open(folder / "codex", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o770)
         os.write(fd, b"#!/bin/sh\n")
         os.close(fd)
     finally:
         os.umask(old)
     exe = folder / "codex"
-    assert oct(exe.stat().st_mode & 0o777) == oct(0o777 & ~umask)
+    assert oct(exe.stat().st_mode & 0o777) == oct(0o770 & ~umask)
     assert chatgpt.trusted_executable(exe) == str(exe)
 
 

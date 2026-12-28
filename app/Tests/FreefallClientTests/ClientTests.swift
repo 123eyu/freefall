@@ -751,12 +751,14 @@ import Testing
             let app = StackedWindow(x: 100, y: 100, w: 200, h: 100, isTarget: true)
             let pill = StackedWindow(x: 140, y: 140, w: 100, h: 26, isTarget: false, owner: "Freefall")
             ex.windowStack = {
+                // Check at the first hit test, before the 0.4 s yield can expire during posting.
+                if asked == 0 { #expect(OwnWindows.pillYields) }
                 asked += 1
                 return yields && asked > 2 ? [app] : [pill, app]
             }
             let out = ex.execute(.click(x: 150, y: 150, button: .left, count: 1), mapping: m)
             #expect(out.ok == yields && poster.log.isEmpty == !yields)
-            #expect(OwnWindows.pillYields)
+            #expect(asked > 0)
         }
     }
 
