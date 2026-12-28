@@ -32,7 +32,8 @@ import httpx
 
 from ..config import Config, split_spec
 from ..platforms import THIS_COMPUTER
-from ..providers._http import _safe_error_text, client
+from ..providers import _http
+from ..providers._http import _safe_error_text
 from ..providers.gemini import default_thinking, is_thinking_rejection, supports_temperature
 from ..redact import redact
 
@@ -40,6 +41,11 @@ from ..redact import redact
 # where the brain can read them at start without the HTTP clients.
 from .languages import LANGUAGES, language_name, normalize_language  # noqa: F401
 from .local_speech import LOCAL_VENDOR, LocalSpeechError, LocalTranscription, is_local, voice_stays_local  # noqa: F401
+
+
+def client(base_url: str = "") -> httpx.AsyncClient:
+    return _http.client(base_url)
+
 
 LOCAL_RATE = 16000  # what Whisper models take; resampling here keeps the server simple
 LOCAL_DEFAULT_MODEL = "whisper-1"  # whisper.cpp ignores the name; faster-whisper servers want a real one

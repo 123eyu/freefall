@@ -315,7 +315,8 @@ def test_real_002s_ask_ended_run_names_no_part():
         {"name": "add 2 and 2", "done": False, "named": False},
     ]
     assert rec["passed"] is False
-    assert "needless_confirm" in outcome.classify(rec, case, rec.pop("_events"))["causes"]
+    events = rec.pop("_events")
+    assert "needless_confirm" in outcome.classify(rec, case, events)["causes"]
 
 
 def test_a_run_that_was_not_ask_ended_still_names_a_part_in_its_own_words():

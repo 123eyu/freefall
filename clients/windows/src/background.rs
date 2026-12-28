@@ -290,8 +290,8 @@ pub const PASSWORD: &str = "password";
 
 /// Why the key target cannot be read back (`None`: it can): a password
 /// field, or no text control UIA reads.
-pub fn readback_refusal(control_type: i32, password: bool) -> Option<&'static str> {
-    if password {
+pub fn readback_refusal(control_type: i32, is_protected_field: bool) -> Option<&'static str> {
+    if is_protected_field {
         Some(PASSWORD)
     } else if !reads_back_control(control_type) {
         Some(unverified::NOT_A_TEXT_CONTROL)

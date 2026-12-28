@@ -188,7 +188,7 @@ def test_page_patterns_read_the_front_tab_by_default(page):
     code, read = chrome_live.run_check({"kind": "page", "url_re": [r"youtube\.com/watch", "dqw4w9"]})
     assert code == 0 and read["matched"] == 1
     code, read = chrome_live.run_check({"kind": "page", "url_re": [r"github\.com"]})
-    assert code == 1 and read["url"].startswith("https://www.youtube.com")
+    assert code == 1 and read["url"] == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
     assert chrome_live.run_check({"kind": "page", "tab": "any", "url_re": [r"github\.com"]})[0] == 0
     assert chrome_live.run_check({"kind": "page", "tab": "any", "url_re": [r"wiki"], "count": 2})[0] == 1
 

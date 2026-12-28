@@ -1100,6 +1100,11 @@ def build_input(messages: Sequence[Message], images: Sequence[Frame]) -> tuple[s
     return TOOL_PREAMBLE + system, items
 
 
+def _consume_interrupt_result(task: asyncio.Future) -> None:
+    if not task.cancelled():
+        task.exception()
+
+
 class ChatGPTProvider:
     """Plans with the user's ChatGPT plan through their own Codex CLI."""
 
@@ -1305,7 +1310,7 @@ class ChatGPTProvider:
                     task = asyncio.ensure_future(
                         client.request("turn/interrupt", {"threadId": thread_id, "turnId": turn_id}, timeout=5)
                     )
-                    task.add_done_callback(lambda t: t.cancelled() or t.exception())
+                    task.add_done_callback(_consume_interrupt_result)
                 except RuntimeError:
                     pass  # the event loop is already shutting down
             self.timing.mark_done()

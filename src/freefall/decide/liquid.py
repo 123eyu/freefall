@@ -25,10 +25,15 @@ from time import perf_counter
 
 import httpx
 
-from ..providers._http import client
+from ..providers import _http
 from .base import LINES_THAT_RAN, Answer, MalformedDecision, Question, http_refusal, lines_that_ran
 from .jev import systemone_questions
 from .structured import validate
+
+
+def client(base_url: str = "") -> httpx.AsyncClient:
+    return _http.client(base_url)
+
 
 BASE_URL = "https://api.liquid.ai/decisions/v1"
 DEFAULT_MODEL = "d1.2"

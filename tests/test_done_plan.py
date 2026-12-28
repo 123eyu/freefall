@@ -30,8 +30,10 @@ def test_the_recorded_false_dones_are_refused():
 
 def test_a_check_done_by_a_line_or_a_retype_is_no_reason():
     kept = [
-        "The draft window is already open with the recipient and subject filled, so I'll confirm the To field "
-        "and save the draft.",
+        (
+            "The draft window is already open with the recipient and subject filled, so I'll confirm the To field "
+            "and save the draft."
+        ),
         "The label checkbox appears checked already; I'll confirm by pressing escape to close the dropdown.",
         "The list still shows only one budget.csv. I'll verify by pressing cmd+d again on the selected file.",
         'The subject reads "HelloHello", so I need to fix the subject before saving.',

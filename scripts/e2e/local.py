@@ -138,7 +138,7 @@ class LocalMac(TartVM):
     env: dict[str, str] = field(default_factory=dict)
     python: str = ""  # the Freefall venv's python (default ~/freefall/.venv/bin/python, as agent_service.sh)
     launch: Callable[[list[str], dict[str, str], Path], object] = popen
-    run: Callable[[list[str], float], Completed] = run_process
+    run: Callable[[list[str], float], Completed] = field(default_factory=lambda: run_process)
     port_open: Callable[[str, int], bool] = port_open
     processes: list = field(default_factory=list)
     # --trace-gate: the brain runs through helpers/brain_trace.py, which adds

@@ -416,7 +416,7 @@ EVENT_UNSAVED = "the new item is not saved yet: its popover is still open"
 QUICK_EVENT_UNSENT = "the new event is not created yet: its text is still in the Quick Event field"
 # A length as a task or Quick Event text says it: "for 30 minutes", "for an
 # hour", "for 1 hour 30 minutes". Calendar's Quick Event reads the day and
-# start time but keeps such words in the title (loop.QUICK_EVENT_LENGTH).
+# start time but keeps such words in the title.
 EVENT_LENGTH = re.compile(
     r"\s*\bfor\s+(?:about\s+)?(?:\d+(?:[.,]\d+)?|an?|one|two|three|half\s+an?)\s*-?\s*"
     r"(?:minutes?|mins?|hours?|hrs?|h)\b(?:\s*(?:and\s+)?\d+\s*(?:minutes?|mins?|m)\b)?",

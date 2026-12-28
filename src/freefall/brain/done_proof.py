@@ -57,7 +57,6 @@ from ..commands import SHOW_VERBS, element_names
 from ..decide.base import Question
 from ..named_press import AD_MARK
 from ..safety.gate import has_line_break
-from .. import typed_text
 from . import table_proof
 
 # How long after the judged frame the second look is taken.
@@ -923,7 +922,6 @@ def answer_unbacked(task: str, answer: str, rows_after: list[dict]) -> str | Non
 # a new note", "copy the code to the form".
 _COPY_INTO = re.compile(r"\bcopy\b.+?\b(?:into|to|in|onto)\b", re.IGNORECASE | re.DOTALL)
 _SPACES = re.compile(r"\s+")
-EXCERPT_CHARS = 20  # a reason quotes at most this much of the copied text, never all of it
 COMPARED_CHARS = 60  # how much of the copied text must be found in a field after the paste
 
 
@@ -931,18 +929,10 @@ def _flat(text: Any) -> str:
     return _SPACES.sub(" ", str(text or "")).strip().casefold()
 
 
-def _quoted(copied: str, shown: list[str]) -> str:
-    """How a reason names the copied text. Its start (at most EXCERPT_CHARS,
-    half of a short text) only when that start stands word for word in a
-    row of the table the model was already shown, scrubbed; otherwise only
-    its length. A password, key, token or card number the agent copied from
-    somewhere the table does not list never reaches the planner or the log."""
-    text = _SPACES.sub(" ", copied).strip()
-    start = text[: min(EXCERPT_CHARS, max(1, len(text) // 2))]
-    if start and any(_flat(start) in t for t in shown):
-        scrub = getattr(typed_text, "scrub_secrets", None) or typed_text.scrub
-        return f'the copied text "{scrub(start)}..." ({len(text)} characters)'
-    return f"the copied {len(text)} characters"
+def _copy_description(copied: str) -> str:
+    """Reasons reach the planner and logs. Never include clipboard content."""
+    length = len(_SPACES.sub(" ", copied).strip())
+    return f"the copied {length} characters"
 
 
 def _row_texts(el: dict) -> list[str]:
@@ -1047,13 +1037,13 @@ def copy_not_pasted(task: str, lines: list[Any], rows_after: list[dict] | None) 
     )
     if copied not in texts and any(t.startswith(copied + " ") for t in texts):
         return (
-            f"the copy is only the start of a longer line on the screen it came from ({_quoted(r.copied, texts)}): "
+            f"the copy is only the start of a longer line on the screen it came from ({_copy_description(r.copied)}): "
             "select all of it and copy again"
         )
     # Table values come capped (the client keeps 120 characters): look for the start only.
     start = copied[:COMPARED_CHARS]
     if rows_after is not None and not any(start in t for el in rows_after for t in _row_texts(el)):
-        return f"no field after the paste holds {_quoted(r.copied, texts)}: paste it where the task asks"
+        return f"no field after the paste holds {_copy_description(r.copied)}: paste it where the task asks"
     return None
 
 

@@ -265,7 +265,8 @@ _EDGE = "x" * (MAX_TYPE_CHARS - 1)
 )
 def test_type_keeps_one_line_break_per_crlf_across_commands(action, text, typed):
     lines = action_to_lines(action, {"text": text, "press_enter": True}, width=1280, height=800)
-    assert lines.pop() == "press return"
+    last = lines.pop()
+    assert last == "press return"
     assert lines.count("press return") == 0
     assert _typed_text(lines) == typed
 

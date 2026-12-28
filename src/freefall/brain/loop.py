@@ -1815,7 +1815,6 @@ UNTITLED_FOLDER = re.compile(r"^untitled folder(?: \d+)?$", re.IGNORECASE)
 # it, Return in its title only sometimes (calendar-002 and real-237: two Returns
 # each, the popover stayed), Escape throws it away.
 QUICK_EVENT_IDS = frozenset({"QuickEventCell"})
-QUICK_EVENT_LENGTH = done_state.EVENT_LENGTH
 QUICK_EVENT_REFUSED = (
     '{line} was not run: Calendar\'s quick event field keeps a length ("{length}") in the event title. '
     'Type the title, the day and the time (for example "{example}"); for a length, give the time as a range '
@@ -2541,6 +2540,14 @@ def element_report(cmd: Command, what: str, status: str) -> str:
     return f"#{cmd.args['el']} {what} {said}"
 
 
+def no_remaining_lines() -> None:
+    return None
+
+
+def _empty_queue() -> tuple[list[Command], bool]:
+    return [], True
+
+
 class Brain:
     # A mutating line, or a line a `point` returns, that is denied, declined
     # or fails stops the run (public #296): the lines after it were planned
@@ -2816,10 +2823,10 @@ class Brain:
         self._step_start_t = float("-inf")  # when this turn (or command batch) began: its own lines count for `wait`
         # The lines still to run after the one dispatching now, when the whole
         # reply or batch is known; None while it is still streaming.
-        self._lines_after: Callable[[], list[Command] | None] = lambda: None
+        self._lines_after: Callable[[], list[Command] | None] = no_remaining_lines
         # The lines queued behind the one dispatching now, and whether the
         # reply has ended (public #3519: the Start-menu launch ask looks ahead).
-        self._lines_queued: Callable[[], tuple[list[Command], bool]] = lambda: ([], True)
+        self._lines_queued: Callable[[], tuple[list[Command], bool]] = _empty_queue
         # Public #3519: the yes for one whole Start-menu launch, asked before
         # its `press win` (start_launch.py); None: no such yes.
         self._start_launch: start_launch.StartLaunch | None = None
@@ -4134,7 +4141,7 @@ class Brain:
             return None
         if self.cfg.dry_run or resolve_platform(self.cfg.platform) != "macos":
             return None
-        m = QUICK_EVENT_LENGTH.search(self.task or "")
+        m = done_state.EVENT_LENGTH.search(self.task or "")
         if m is None:
             return None
         if not any(
@@ -8656,8 +8663,8 @@ class Brain:
                 # Every line of this reply has run or never will: words shown
                 # for a say line that did not run go away (a no-op after it ran).
                 self.say_stream.withdraw()
-            self._lines_after = lambda: None
-            self._lines_queued = lambda: ([], True)
+            self._lines_after = no_remaining_lines
+            self._lines_queued = _empty_queue
             stop_task.cancel()
             if replan_task:
                 replan_task.cancel()
@@ -8946,10 +8953,10 @@ class Brain:
             return None
         if el.get("id") not in QUICK_EVENT_IDS and element_name(el).strip() != "New Quick Event":
             return None
-        m = QUICK_EVENT_LENGTH.search(text)
+        m = done_state.EVENT_LENGTH.search(text)
         if m is None:
             return None
-        example = " ".join(QUICK_EVENT_LENGTH.sub("", text).split())
+        example = " ".join(done_state.EVENT_LENGTH.sub("", text).split())
         return QUICK_EVENT_REFUSED.format(line=cmd.as_written, length=m.group().strip(), example=example)
 
     def _settings_pane_hint(self, cmd: Command) -> str | None:

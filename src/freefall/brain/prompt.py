@@ -6,8 +6,14 @@ import re
 from datetime import datetime, timedelta
 
 from ..commands import MAX_STROKE_POINTS, MAX_STROKES_PER_TURN
-from ..platforms import PLATFORM_NAMES, local_platform, resolve_platform
+from .. import platforms
 from ..types import Frame
+
+
+def local_platform() -> str:
+    """Resolve the current host at call time, including simulated client hosts."""
+    return platforms.local_platform()
+
 
 # Sequences in a user's note that could pass for prompt structure: code fences,
 # chat-template tokens and role tags, heading or quote markers, separator runs.
@@ -136,7 +142,7 @@ _PROMPTS = {
 
 
 def _platform_prompt(platform: str | None = None) -> str:
-    return _PROMPTS[resolve_platform(platform)]
+    return _PROMPTS[platforms.resolve_platform(platform)]
 
 
 SYSTEM_PROMPT = _platform_prompt()
@@ -292,7 +298,7 @@ def _guide_prompt(platform: str, draw: bool = True) -> str:
     prompt = GUIDE_PROMPT if draw else GUIDE_PROMPT_V1
     if platform == "macos":
         return prompt
-    return prompt.replace("things on their Mac", f"things on their {PLATFORM_NAMES[platform]} computer")
+    return prompt.replace("things on their Mac", f"things on their {platforms.PLATFORM_NAMES[platform]} computer")
 
 
 def system_prompt(
@@ -327,7 +333,7 @@ def system_prompt(
     `draw.visible`): the prompt says which marks are the model's own.
     named: add `press "Name"` to the element commands (named_press.py).
     """
-    platform = resolve_platform(platform)
+    platform = platforms.resolve_platform(platform)
     prompt = _guide_prompt(platform, draw) if guide else _platform_prompt(platform)
     if app_client and not guide and platform == "macos":
         prompt = prompt.replace(_MAC_SPOTLIGHT_LINE, _MAC_OPEN_LINES).replace(

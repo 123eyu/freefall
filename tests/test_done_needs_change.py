@@ -237,8 +237,10 @@ def test_text_typed_into_a_password_field_is_not_judged_by_the_screen():
     "error",
     [
         "off_target_window: blocked by another app's window",
-        "off_target_window: that point is not on a visible part of System Settings's windows (a gap or the border "
-        "around them); aim inside a visible part of the app",
+        (
+            "off_target_window: that point is not on a visible part of System Settings's windows (a gap or the border "
+            "around them); aim inside a visible part of the app"
+        ),
         "no_target_app",
     ],
 )

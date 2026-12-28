@@ -321,9 +321,8 @@ def test_the_version_probe_runs_once_per_install_and_within_one_budget(tmp_path,
     clock = iter([0.0, 0.0, 9.0, 9.0])
     monkeypatch.setattr(chatgpt, "time", SimpleNamespace(monotonic=lambda: next(clock)))
     tried = []
-    assert chatgpt.find_codex(None, env={"PATH": ""}, home=home, works=lambda e, t: tried.append(e)) == str(
-        home / ".local/bin/codex"
-    )
+    found = chatgpt.find_codex(None, env={"PATH": ""}, home=home, works=lambda e, t: tried.append(e))
+    assert found == str(home / ".local/bin/codex")
     assert tried == [str(home / ".local/bin/codex")]
 
 
@@ -746,7 +745,7 @@ def test_a_codex_installed_at_this_accounts_umask_is_trusted(tmp_path, umask):
     try:
         folder = tmp_path / "bin"
         folder.mkdir()
-        fd = os.open(folder / "codex", os.O_WRONLY | os.O_CREAT, 0o777)
+        fd = os.open(folder / "codex", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o775)
         os.write(fd, b"#!/bin/sh\n")
         os.close(fd)
     finally:

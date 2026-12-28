@@ -543,9 +543,9 @@ def main() -> int:
         return asyncio.run(check_cases(args.cases))
     if args.rescore:
         res = asyncio.run(rescore(args.rescore, args.cases))
-    elif not args.spec:
-        ap.error("--spec is required unless --check-cases or --rescore")
     else:
+        if not args.spec:
+            ap.error("--spec is required unless --check-cases or --rescore")
         res = asyncio.run(run(args))
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)

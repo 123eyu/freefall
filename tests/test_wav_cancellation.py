@@ -95,12 +95,14 @@ def test_audible_audio_in_one_window_preserves_the_entire_original_mix(tmp_path)
 
 @pytest.mark.parametrize("channels", [1, 2, 5])
 def test_empty_recording_stays_empty(tmp_path, channels):
-    assert read_wav(write(tmp_path / "empty.wav", *([[]] * channels))) == (b"", 16000)
+    path = write(tmp_path / "empty.wav", *([[]] * channels))
+    assert read_wav(path) == (b"", 16000)
 
 
 def test_mono_stays_byte_exact(tmp_path):
     samples = array("h", [-32768, -100, 0, 100, 32767]) * 40
-    assert read_wav(write(tmp_path / "mono.wav", samples)) == (samples.tobytes(), 16000)
+    path = write(tmp_path / "mono.wav", samples)
+    assert read_wav(path) == (samples.tobytes(), 16000)
 
 
 @pytest.mark.parametrize("defect", ["truncated", "partial"])

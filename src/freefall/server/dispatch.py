@@ -2332,7 +2332,7 @@ class SessionBrain(Brain):
                     if self.interrupted.is_set() or last["verdict"] == "deny" and not last.get("soft"):
                         break
             finally:
-                self._lines_after = lambda: None
+                self._lines_after = loop_mod.no_remaining_lines
                 # MCP act, Live act and Insert end here, and the caller then goes
                 # back to Listening: never leave the mouse button down.
                 await self._let_go_bounded("direct commands ended")

@@ -2,7 +2,7 @@
 cut short or never arrived (done_proof.copy_not_pasted). The copied text is
 what the Mac client read from the clipboard after the agent's own cmd+c
 (Executor.copiedText, observed.copied_text); the brain keeps it apart from
-`observed`, never logs it whole and scrubs what it quotes.
+`observed` and reports only its length in refusal reasons.
 
 multi-005: a drag that stopped short copied "Local library"
 of the headline "Local library opens late", and the note held only that.
@@ -67,18 +67,16 @@ def test_copied_text_that_never_arrived_goes_back():
     assert why is not None and "no field after the paste holds" in why
 
 
-def test_the_reason_never_quotes_the_whole_copied_text():
+def test_the_reason_never_quotes_copied_text_even_when_visible():
     why = dp.copy_not_pasted(TASK, copied("Local library opens late"), note("Headline"))
-    assert "Local library opens late" not in why and "(24 characters)" in why
-    short = dp.copy_not_pasted(TASK, copied("Local"), note("x"))  # short texts are cut too
-    assert '"Lo..."' in short
+    assert "Local" not in why and "the copied 24 characters" in why
+    short = dp.copy_not_pasted(TASK, copied("Local"), note("x"))
+    assert "Lo" not in short and "the copied 5 characters" in short
 
 
-def test_the_quote_is_scrubbed(monkeypatch):
-    monkeypatch.setattr(typed_text, "scrub", lambda text: "[secret]")
-    monkeypatch.delattr(typed_text, "scrub_secrets", raising=False)
-    why = dp.copy_not_pasted(TASK, copied("Local library opens late"), note("Headline"))
-    assert '"[secret]..."' in why
+def test_the_reason_for_a_partial_copy_also_omits_the_clipboard():
+    why = dp.copy_not_pasted(TASK, copied("Local library"), note("Local library"))
+    assert "Local" not in why and "the copied 13 characters" in why
 
 
 def test_a_remembered_password_copied_and_not_pasted_never_reaches_the_reason():
@@ -171,4 +169,4 @@ def test_the_loop_sends_a_cut_short_copy_back_once():
     assert len(sent) == 1 and "only the start of a longer line" in sent[0]["reason"], events
     # The second done comes while the table still gives the same reason: it ends unverified.
     assert result.status == "unverified", result
-    assert "Local library" not in sent[0]["reason"]  # the log quotes only the start of what was copied
+    assert "Local" not in sent[0]["reason"]
