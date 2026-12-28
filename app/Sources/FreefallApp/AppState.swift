@@ -2666,9 +2666,17 @@ private struct TypedNoteScrubber {
             }
             if part.firstClass != 0, previousClass > part.firstClass { needsReordering = true }
             previousClass = part.lastClass
-            expanded.append(contentsOf: part.scalars)
-            if part.scalars.count > 1 {
-                boundaries.append(contentsOf: repeatElement(-1, count: part.scalars.count - 1))
+            if part.scalars.count == 2 {
+                // A base and accent share one original scalar. The boundary between them
+                // is still unavailable for a match, without building a sequence per accent.
+                expanded.append(part.scalars[0])
+                expanded.append(part.scalars[1])
+                boundaries.append(-1)
+            } else {
+                expanded.append(contentsOf: part.scalars)
+                if part.scalars.count > 1 {
+                    boundaries.append(contentsOf: repeatElement(-1, count: part.scalars.count - 1))
+                }
             }
             boundaries.append(i + 1)
         }

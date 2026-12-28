@@ -460,7 +460,9 @@ func repeatedTypedTextScrubsInLinearTime(character: String, count: Int) {
         samples.append(start.duration(to: clock.now))
         #expect(scrubbed == "[typed \(count) chars][typed \(count) chars]")
     }
-    #expect(samples.sorted()[1] < .milliseconds(50))
+    let median = samples.sorted()[1]
+    print("Scrub median for \(count) characters: \(median)")
+    #expect(median < .milliseconds(50))
 }
 
 /// Dev port of public #2938 onto #744: the two lines the parser refuses that
