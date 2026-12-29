@@ -421,7 +421,7 @@ mod tests {
             let out = w(secret);
             assert!(
                 !out.contains(needle) && !out.contains("foo") && !out.contains("alice"),
-                "{secret} -> {out}"
+                "quoted input was not fully redacted"
             );
         }
         // Backtick-quoted values keep backslashes literal (neither unescaped nor escaping closing backtick).

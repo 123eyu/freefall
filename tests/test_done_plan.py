@@ -143,7 +143,7 @@ def test_early_done_allows_correcting_turn_for_ascii_and_curly_apostrophes(words
 def test_early_done_still_taken_when_curly_apostrophe_check_runs_in_same_reply():
     script = [
         "The label checkbox appears checked already; I\u2019ll confirm by pressing escape to close the dropdown.\n"
-        "click 40 40\n",
+        + "click 40 40\n",
         'done "x"\n',
     ]
     result, events, _ = run(script, "put Dentist in my calendar the day after tomorrow at 15:00")
