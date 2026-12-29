@@ -436,8 +436,6 @@ class WireSink(Executor):
                 self.held_says.append(cmd.args["text"])
             else:
                 await s.emit("say", text=cmd.args["text"])
-        if cmd.verb == "task":
-            await s.publish_tasks()
         if s.local:
             s.sent_cmd_id = s.cmd_id  # runs here, in the brain: not withdrawn
             res = await super().execute(cmd, frame)
@@ -845,7 +843,8 @@ def as_sent(cmd, front=None):
     repeat guards keep the planner's line (`source`). `front`: the app the
     client reports in front (Finder makes "logo.ai" a file)."""
     if cmd.verb == "open" and (link := planner_link(cmd.args.get("text", ""), front)):
-        return Command(cmd.verb, {**cmd.args, "text": link}, "open " + quote(link), cmd.index, source=cmd.as_written)
+        link_line = "open " + quote(link)
+        return Command(cmd.verb, {**cmd.args, "text": link}, link_line, cmd.index, cmd.as_written, cmd.comment)
     return cmd
 
 
@@ -1684,6 +1683,16 @@ class SessionBrain(Brain):
     async def _start_retry(self, cmd, frame) -> None:
         await self._start_cmd(cmd, frame)
 
+    def _task_cmd(self, cmd):
+        super()._task_cmd(cmd)
+        if cmd.args["op"] in ("activate", "done") and self.tasks.get(cmd.args["id"]) is not None:
+            # An accepted activate or done is the task's newest state: an
+            # earlier stop or unanswered question no longer describes it
+            # (public #3595, from public PR #461).
+            s = self.executor.s
+            s.stopped.discard(cmd.args["id"])
+            s.asked.discard(cmd.args["id"])
+
     async def _dispatch(self, cmd, timing, frame, assessment=None, plan=None):
         if await self.asks_drive_first(cmd, timing, frame, assessment):
             return
@@ -1747,7 +1756,7 @@ class SessionBrain(Brain):
             self._refused_line = cmd.as_written
             if (
                 self._turn_actions
-                and self._turn_actions[-1] == cmd.as_written
+                and self._turn_actions[-1] == self._action_entry(cmd)
                 and self.gate.asked_cmd != s.cmd_id
                 and posted_nothing(error, cmd, s)
             ):
@@ -1844,7 +1853,7 @@ class SessionBrain(Brain):
                 self.killswitch.trigger(
                     timing.extra.get("stop_reason") or refusal_reason(cmd, error, timing.extra.get("deny_reason"))
                 )
-        elif cmd.verb == "note":
+        elif cmd.verb in ("note", "task"):
             await s.publish_tasks()
         elif cmd.verb in MUTATING:
             if self._turn_no >= 1:

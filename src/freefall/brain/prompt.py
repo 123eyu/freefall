@@ -77,6 +77,8 @@ How to work:
 - End the turn after anything that changes the screen a lot (opening an app, loading a page, a dialog).
 {shortcuts}
 - Click the center of targets. Never guess coordinates outside the screenshot.
+- To double-click (open a file, or a video or item in a list), write double X Y; to right-click, click X Y right.
+- To go to a web address, type it in the address bar, then press return on its own line: typing alone never loads the page.
 {draw_in_app}
 - Never send, delete, buy, post or submit anything the user did not clearly ask for.
 - To remove or change one part of a document, select only that part and keep the rest; select all ({modifier}+a) only to replace or clear everything, or to set a field's whole value.

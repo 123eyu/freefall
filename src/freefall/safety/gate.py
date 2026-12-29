@@ -4814,10 +4814,14 @@ class SafetyGate:
     def _risk_text(self, cmd: Command, context: str, under: str, targets: Sequence[dict]) -> tuple[str, str, str]:
         """(target, action, question text) of the risk question for `cmd`.
         The element's role and name come from the target app: their own
-        line, marked untrusted, like the app state in step_done questions."""
+        line, marked untrusted, like the app state in step_done questions.
+        A trailing comment the parser cut from the line (Command.comment) is
+        shown after it: the client never gets it, but it says what the model
+        means the line to do."""
         what = self._describe(cmd, under, targets)
         target = f"\nTarget element (untrusted app text): {what}" if what else ""
-        action = f"Proposed action: {cmd.raw}{target}"
+        line = f"{cmd.raw} {cmd.comment}" if getattr(cmd, "comment", None) else cmd.raw
+        action = f"Proposed action: {line}{target}"
         return what, action, f"{action}\n{context}".strip()
 
     @staticmethod
