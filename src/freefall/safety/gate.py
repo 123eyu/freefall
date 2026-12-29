@@ -1793,18 +1793,16 @@ def normalize_for_deny(text: str) -> str:
     # parsing the same text repeatedly, but still undo plain quotes and escapes.
     readings: Iterable[str] = (out,)
     if "$'" in out or '$"' in out:
+        # Only a literal NUL or a backslash escape can produce a NUL in
+        # _ansi_c_body. Otherwise cutting and keeping give identical text
+        # in every quoting mode, even inside nested substitutions.
+        cuts = (True, False) if "\\" in out or "\0" in out else (True,)
         readings = dict.fromkeys(
             [ansi_c_strings_v1(out)]
             + [
                 ansi_c_strings(out, q, c, legacy)
-                for q, c, legacy in (
-                    (True, True, False),
-                    (True, False, False),
-                    (True, True, True),
-                    (True, False, True),
-                    (False, True, False),
-                    (False, False, False),
-                )
+                for q, legacy in ((True, False), (True, True), (False, False))
+                for c in cuts
             ]
         )
     readings = list(readings)
